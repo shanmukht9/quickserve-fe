@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>
+        QuickServe Payment Test
+    </title>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+</head>
+
+<body>
+
+<h2>
+    QuickServe Razorpay Test
+</h2>
+
+<button id="pay-btn">
+    PAY NOW
+</button>
+
+<script>
+
+    const options = {
+
+        key: "rzp_test_Sqr1X4IOCZ3RNu",
+
+        amount: 141200,
+
+        currency: "INR",
+
+        name: "QuickServe",
+
+        description: "QuickServe Test Payment",
+
+        order_id: "order_Ssoo0LqEmaGAl9",
+
+        handler: function (response) {
+
+            alert("PAYMENT SUCCESS");
+
+            console.log(response);
+        }
+    };
+
+    const rzp = new Razorpay(options);
+
+    document
+        .getElementById("pay-btn")
+        .onclick = function(e) {
+
+            rzp.open();
+
+            e.preventDefault();
+        };
+
+</script>
+
+</body>
+
+</html>

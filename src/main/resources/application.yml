@@ -1,0 +1,97 @@
+spring:
+  application:
+    name: quickserve-homepage
+
+  # ── Database ────────────────────────────────────────────────────────────────
+  # Same DB as Velocity (catalogue-service). Port 3307, same credentials.
+
+
+
+
+  datasource:
+    url: jdbc:mysql://zephyr.proxy.rlwy.net:22147/quickserve?createDatabaseIfNotExist=true&useSSL=true&allowPublicKeyRetrieval=true
+    username: root
+    password: jViTKwkctWYSFalBkIKNjsaYKyURzBYD
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      pool-name: homepage-pool
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+
+  jpa:
+    hibernate:
+      # 'update' so Hibernate adds missing columns (banners, sections) without wiping data
+      # Once tables are stable, switch to 'validate'
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+        default_batch_fetch_size: 50
+
+  # ── Redis (Docker) ──────────────────────────────────────────────────────────
+  # Run with: docker run -d -p 6379:6379 --name redis redis:latest
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 2000ms
+      password:
+      ssl:
+        enabled: false
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 8
+          min-idle: 2
+          max-wait: 1000ms
+  # Flyway disabled — using ddl-auto instead (same as Velocity)
+  flyway:
+    enabled: false
+
+# ── Server ────────────────────────────────────────────────────────────────────
+# Velocity runs on 8080 — homepage runs on 8081
+server:
+  port: ${PORT:8081}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+  health:
+    redis:
+      enabled: false
+
+
+# ── Logging ──────────────────────────────────────────────────────────────────
+logging:
+  level:
+    com.quickserveglobal.homepage: DEBUG
+    org.springframework.web: DEBUG
+    org.hibernate.SQL: DEBUG
+
+quickserve:
+  sqs:
+    dispatch-queue-url: https://sqs.us-east-1.amazonaws.com/489922707150/quickserve-dispatch-queue
+
+razorpay:
+  key:
+    id: rzp_test_Sqr1X4IOCZ3RNu
+    secret: GK8QfaLBlHAA6HDvWv3XEmX8
+
+  webhook:
+    secret: quickserve_secret
+
+firebase:
+  database-url: https://quickserve-70717-default-rtdb.firebaseio.com/
+  credentials-path: firebase/service-account.json
+
+jwt:
+  secret: MySuperSecretJwtKeyForQuickServe2026
+  access-token-expiry-ms: 9000000000        # 15 minutes
+  refresh-token-expiry-ms: 2592000000 # 30 days
+
+
